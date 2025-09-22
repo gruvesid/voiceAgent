@@ -37,13 +37,13 @@ export default async function handler(req, res) {
 
   const userText = req.body.SpeechResult;
 
-  const instanceUrl = await loginToSalesforce();
+  /*const instanceUrl = await loginToSalesforce();
 
   const responseSF = await axios.post(
     `${instanceUrl}/services/apexrest/agentforce`,
     { query: userText },
     { headers: { Authorization: `Bearer ${salesforceToken}` } }
-  );
+  );*/
 
   //const agentReply = responseSF.data.reply || "Sorry, I could not understand.";
 
