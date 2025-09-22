@@ -9,9 +9,8 @@ async function loginToSalesforce() {
   params.append("grant_type", "password");
   params.append("client_id", process.env.SF_CLIENT_ID);
   params.append("client_secret", process.env.SF_CLIENT_SECRET);
-  params.append("username", process.env.SF_USERNAME);
-  params.append("password", process.env.SF_PASSWORD + process.env.SF_TOKEN);
-
+    params.append("username","siddhrajsinh.atodaria@gruve.ai.automotive.demo");
+  params.append("password","Kpit@448940co9AJ2kKr8nB5JQJl9K2Cm");
   const response = await axios.post(url, params);
   salesforceToken = response.data.access_token;
   return response.data.instance_url;
