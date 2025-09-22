@@ -32,10 +32,10 @@ export default async function handler(req, res) {
     { headers: { Authorization: `Bearer ${salesforceToken}` } }
   );
 
-  const agentReply = responseSF.data.reply || "Sorry, I could not understand.";
+  //const agentReply = responseSF.data.reply || "Sorry, I could not understand.";
 
   const twiml = new twilio.twiml.VoiceResponse();
-  twiml.say(agentReply);
+  twiml.say(userText);
   twiml.redirect("/api/voice");
 
   res.setHeader("Content-Type", "text/xml");
