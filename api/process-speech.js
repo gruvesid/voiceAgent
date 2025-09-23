@@ -44,6 +44,8 @@ export default async function handler(req, res) {
   const payload = { query: userText };
   if (sessionId) {
     payload.session = sessionId;
+  }else{
+    payload.session = "";
   }
 
   console.log("userText payload string:", JSON.stringify(payload));  // logs as a JSON string
