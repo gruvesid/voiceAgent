@@ -21,7 +21,7 @@ async function loginToSalesforce() {
   };
 
   const response = await axios.post(url, qs.stringify(params), {
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    headers: { "Content-Type": "application/json" },
   });
 
   salesforceToken = response.data.access_token;
