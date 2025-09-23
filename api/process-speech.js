@@ -12,7 +12,7 @@ async function loginToSalesforce() {
   if (salesforceToken) return salesforceToken; // reuse if already valid
 
   const url = `${instanceUrl}/services/oauth2/token`;
-  console.log(" WOW url " + url);
+  console.log("instanceUrl " + url);
 
   const params = {
     grant_type: "client_credentials",
@@ -25,7 +25,7 @@ async function loginToSalesforce() {
   });
 
   salesforceToken = response.data.access_token;
-  console.log(" WOW salesforceToken " + salesforceToken);
+  console.log("salesforceToken " + salesforceToken);
 
   return salesforceToken;
 }
@@ -36,7 +36,7 @@ export default async function handler(req, res) {
   }
 
   const userText = req.body.SpeechResult;
-  console.log(" WOW " + userText);
+  console.log(" userText " + userText);
 
   const token = await loginToSalesforce();
 
@@ -46,11 +46,18 @@ export default async function handler(req, res) {
     payload.session = sessionId;
   }
 
+  console.log("userText payload string:", JSON.stringify(payload));  // logs as a JSON string
+
+
   const responseSF = await axios.post(
     `${instanceUrl}/services/apexrest/agentforce`,
     payload,
     { headers: { Authorization: `Bearer ${token}` } }
   );
+
+  console.log("Agent Response :", responseSF.data.AgentResponse);  // logs as a JSON string
+  console.log("Agent Session ID :", responseSF.data.Session);  // logs as a JSON string
+
 
   // Extract both Session and AgentResponse
   const agentReply = responseSF.data.AgentResponse || "Sorry, I could not understand.";
