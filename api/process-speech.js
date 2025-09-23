@@ -3,27 +3,31 @@ import axios from "axios";
 import qs from "qs";
 
 let salesforceToken = null;
-let instanceUrl = "https://gr1753767932884.my.salesforce.com"; // fixed instance from your Apex
+let instanceUrl = "https://gr1753767932884.my.salesforce.com"; // your org URL
 
 async function loginToSalesforce() {
+  if (salesforceToken) return salesforceToken; // reuse if already valid
+
   const url = `${instanceUrl}/services/oauth2/token`;
+
+  console.log(' WOW url '+url);
 
   const params = {
     grant_type: "client_credentials",
-    client_id: process.env.SF_CLIENT_ID, // same consumer key as Apex
-    client_secret: process.env.SF_CLIENT_SECRET // same consumer secret as Apex
+    client_id: "3MVG9LjfaBmM3Lgv9LM6NQhQ2CMUwy6EK.2SYs4zNkIQASzxFINNCRRZuWZC3NLIKeEYMzLPRwoKtkRmROYXv",
+    client_secret: "CF9396EAB349309095C2F3A7DC51699A6BD804E904620A7BF3D211D67E2193B6"
   };
 
-  const data = qs.stringify(params, { encode: false });
-
-  const response = await axios.post(url, data, {
-    headers: {
-      "Content-Type": "application/x-www-form-urlencoded"
-    }
+  const response = await axios.post(url, qs.stringify(params), {
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
   });
 
+ 
   salesforceToken = response.data.access_token;
-  return instanceUrl; // always return fixed instance
+
+  console.log(' WOW salesforceToken '+salesforceToken);
+
+  return salesforceToken;
 }
 
 export default async function handler(req, res) {
@@ -33,28 +37,22 @@ export default async function handler(req, res) {
 
   const userText = req.body.SpeechResult;
 
-  if (!salesforceToken) {
-    await loginToSalesforce();
-  }
+  console.log(' WOW '+userText);
 
-  try {
-    const responseSF = await axios.post(
-      `${instanceUrl}/services/apexrest/agentforce`,
-      { query: userText },
-      { headers: { Authorization: `Bearer ${salesforceToken}` } }
-    );
+  const token = await loginToSalesforce();
 
-    const agentReply =
-      responseSF.data.reply || "Sorry, I could not understand.";
+  const responseSF = await axios.post(
+    `${instanceUrl}/services/apexrest/agentforce`,
+    { query: userText },
+    { headers: { Authorization: `Bearer ${token}` } }
+  );
 
-    const twiml = new twilio.twiml.VoiceResponse();
-    twiml.say(agentReply);
-    twiml.redirect("/api/voice");
+  const agentReply = responseSF.data.reply || "Sorry, I could not understand.";
 
-    res.setHeader("Content-Type", "text/xml");
-    res.status(200).send(twiml.toString());
-  } catch (err) {
-    console.error("Error calling Salesforce:", err?.response?.data || err);
-    res.status(500).send("Error communicating with Salesforce");
-  }
+  const twiml = new twilio.twiml.VoiceResponse();
+  twiml.say(agentReply);
+  twiml.redirect("/api/voice");
+
+  res.setHeader("Content-Type", "text/xml");
+  res.status(200).send(twiml.toString());
 }
