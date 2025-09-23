@@ -23,14 +23,25 @@ export default async function handler(req, res) {
     return res.status(405).send("Method Not Allowed");
   }
 
-  // Build TwiML response
   const twiml = new twilio.twiml.VoiceResponse();
-  twiml.gather({
-    input: "speech",
-    action: "/api/process-speech",
-    speechTimeout: "auto"
-  }).say("Hello, How can I help you");
- //  }).say("Hello, you are connected to Warrenty Claim Agent. How can I help you")
+
+  twiml.gather(
+    {
+      input: "speech",
+      action: "/api/process-speech",
+      speechTimeout: "auto"
+    },
+    gatherNode => {
+      gatherNode.say(
+        {
+          voice: "Polly.Joanna",  // 👈 Natural American Female voice
+          language: "en-US"
+        },
+        "Hello, you are connected to the Warranty Claim Agent. How can I help you today?"
+      );
+    }
+  );
+
   res.setHeader("Content-Type", "text/xml");
   res.status(200).send(twiml.toString());
 }
