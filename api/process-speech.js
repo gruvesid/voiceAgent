@@ -61,13 +61,13 @@ export default async function handler(req, res) {
 );
 
 
-  console.log("Agent Response :", responseSF.data.AgentResponse);  // logs as a JSON string
-  console.log("Agent Session ID :", responseSF.data.Session);  // logs as a JSON string
+  console.log("Agent Response :", responseSF.AgentResponse);  // logs as a JSON string
+  console.log("Agent Session ID :", responseSF.Session);  // logs as a JSON string
 
 
   // Extract both Session and AgentResponse
-  const agentReply = responseSF.data.AgentResponse || "Sorry, I could not understand.";
-  sessionId = responseSF.data.Session || sessionId;
+  const agentReply = responseSF.AgentResponse || "Sorry, I could not understand.";
+  sessionId = responseSF.Session || sessionId;
 
   console.log("Session: " + sessionId + " | Reply: " + agentReply);
 
