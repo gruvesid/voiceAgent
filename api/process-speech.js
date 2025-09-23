@@ -21,7 +21,7 @@ async function loginToSalesforce() {
   };
 
   const response = await axios.post(url, qs.stringify(params), {
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
   });
 
   salesforceToken = response.data.access_token;
@@ -41,21 +41,24 @@ export default async function handler(req, res) {
   const token = await loginToSalesforce();
 
   // Build payload to send session along
-  const payload = { query: userText };
-  if (sessionId) {
-    payload.session = sessionId;
-  }else{
-    payload.session = "";
-  }
+  const payload = {
+    query: userText,
+    session: sessionId || ""
+  };
 
   console.log("userText payload string:", JSON.stringify(payload));  // logs as a JSON string
 
 
   const responseSF = await axios.post(
-    `${instanceUrl}/services/apexrest/agentforce`,
-    JSON.stringify(payload),
-    { headers: { Authorization: `Bearer ${token}` } }
-  );
+  `${instanceUrl}/services/apexrest/agentforce`,
+  JSON.stringify(payload),   // ensure raw JSON body
+  {
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json"  // force JSON
+    }
+  }
+);
 
   console.log("Agent Response :", responseSF.data.AgentResponse);  // logs as a JSON string
   console.log("Agent Session ID :", responseSF.data.Session);  // logs as a JSON string
