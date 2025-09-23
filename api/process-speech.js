@@ -5,12 +5,14 @@ import qs from "qs";
 let salesforceToken = null;
 let instanceUrl = "https://gr1753767932884.my.salesforce.com"; // your org URL
 
+// store session between calls
+let sessionId = null;
+
 async function loginToSalesforce() {
   if (salesforceToken) return salesforceToken; // reuse if already valid
 
   const url = `${instanceUrl}/services/oauth2/token`;
-
-  console.log(' WOW url '+url);
+  console.log(" WOW url " + url);
 
   const params = {
     grant_type: "client_credentials",
@@ -22,10 +24,8 @@ async function loginToSalesforce() {
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
   });
 
- 
   salesforceToken = response.data.access_token;
-
-  console.log(' WOW salesforceToken '+salesforceToken);
+  console.log(" WOW salesforceToken " + salesforceToken);
 
   return salesforceToken;
 }
@@ -36,19 +36,29 @@ export default async function handler(req, res) {
   }
 
   const userText = req.body.SpeechResult;
-
-  console.log(' WOW '+userText);
+  console.log(" WOW " + userText);
 
   const token = await loginToSalesforce();
 
+  // Build payload to send session along
+  const payload = { query: userText };
+  if (sessionId) {
+    payload.session = sessionId;
+  }
+
   const responseSF = await axios.post(
     `${instanceUrl}/services/apexrest/agentforce`,
-    { query: userText },
+    payload,
     { headers: { Authorization: `Bearer ${token}` } }
   );
 
-  const agentReply = responseSF.data.reply || "Sorry, I could not understand.";
+  // Extract both Session and AgentResponse
+  const agentReply = responseSF.data.AgentResponse || "Sorry, I could not understand.";
+  sessionId = responseSF.data.Session || sessionId;
 
+  console.log("Session: " + sessionId + " | Reply: " + agentReply);
+
+  // Build TwiML
   const twiml = new twilio.twiml.VoiceResponse();
   twiml.say(agentReply);
 
@@ -61,8 +71,4 @@ export default async function handler(req, res) {
   // Send XML back to Twilio
   res.setHeader("Content-Type", "text/xml");
   res.status(200).send(twiml.toString());
-  //twiml.redirect("/api/voice");
-
-  //res.setHeader("Content-Type", "text/xml");
-  //res.status(200).send(twiml.toString());
 }
