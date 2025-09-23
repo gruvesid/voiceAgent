@@ -29,8 +29,8 @@ export default async function handler(req, res) {
     input: "speech",
     action: "/api/process-speech",
     speechTimeout: "auto"
-  }).say("Hello, you are connected to Warrenty Claim Agent. How can I help you");
-
+  }).say("Hello, How can I help you");
+ //  }).say("Hello, you are connected to Warrenty Claim Agent. How can I help you")
   res.setHeader("Content-Type", "text/xml");
   res.status(200).send(twiml.toString());
 }
