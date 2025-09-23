@@ -53,7 +53,7 @@ export default async function handler(req, res) {
 
   const responseSF = await axios.post(
     `${instanceUrl}/services/apexrest/agentforce`,
-    payload,
+    JSON.stringify(payload),
     { headers: { Authorization: `Bearer ${token}` } }
   );
 
