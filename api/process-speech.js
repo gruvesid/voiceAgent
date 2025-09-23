@@ -60,6 +60,7 @@ export default async function handler(req, res) {
   }
 );
 
+
   console.log("Agent Response :", responseSF.data.AgentResponse);  // logs as a JSON string
   console.log("Agent Session ID :", responseSF.data.Session);  // logs as a JSON string
 
